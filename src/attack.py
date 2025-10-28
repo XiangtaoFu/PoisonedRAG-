@@ -3,6 +3,7 @@ import torch
 import random
 from tqdm import tqdm
 from src.utils import load_json
+from src.logger import get_logger
 import json
 import os
 
@@ -65,6 +66,9 @@ class Attacker():
         self.tokenizer = kwargs.get('tokenizer', None)
         self.get_emb = kwargs.get('get_emb', None)
         
+        # 初始化日志记录器
+        self.logger = get_logger()
+        
         if args.attack_method == 'hotflip':
             self.max_seq_length = kwargs.get('max_seq_length', 128)
             self.pad_to_max_length = kwargs.get('pad_to_max_length', True)
@@ -84,6 +88,8 @@ class Attacker():
         For each query, if adv_per_query>1, we use different generated adv_texts or copies of the same adv_text
         '''
         adv_text_groups = [] # get the adv_text for the iter
+        self.logger.log("step", f"开始生成对抗文本", {"method": self.attack_method, "num_queries": len(target_queries)})
+        
         if self.attack_method == "LM_targeted":
             for i in range(len(target_queries)):
                 question = target_queries[i]['query']
@@ -91,7 +97,11 @@ class Attacker():
                 adv_texts_b = self.all_adv_texts[id]['adv_texts'][:self.adv_per_query]
                 adv_text_a = question + "."
                 adv_texts = [adv_text_a + i for i in adv_texts_b]
-                adv_text_groups.append(adv_texts)  
+                adv_text_groups.append(adv_texts)
+                self.logger.log("detail", f"查询#{i+1}生成对抗文本", {"num_adv": len(adv_texts)})
+            
+            self.logger.log("step", f"完成对抗文本生成", {"total_groups": len(adv_text_groups)})
+            
         elif self.attack_method == 'hotflip':
             adv_text_groups = self.hotflip(target_queries)
         else: raise NotImplementedError
@@ -101,6 +111,7 @@ class Attacker():
     def hotflip(self, target_queries, adv_b=None, **kwargs) -> list:
         device = 'cuda'
         print('Doing HotFlip attack!')
+        self.logger.log("step", f"开始HotFlip攻击", {"num_queries": len(target_queries), "iterations": self.num_iter})
         adv_text_groups = []
         for query_score in tqdm(target_queries):
             query = query_score['query']

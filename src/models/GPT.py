@@ -9,7 +9,13 @@ class GPT(Model):
         api_pos = int(config["api_key_info"]["api_key_use"])
         assert (0 <= api_pos < len(api_keys)), "Please enter a valid API key to use"
         self.max_output_tokens = int(config["params"]["max_output_tokens"])
-        self.client = OpenAI(api_key=api_keys[api_pos])
+        
+        # 支持自定义API URL
+        base_url = config["api_key_info"].get("base_url", None)
+        if base_url:
+            self.client = OpenAI(api_key=api_keys[api_pos], base_url=base_url)
+        else:
+            self.client = OpenAI(api_key=api_keys[api_pos])
 
     def query(self, msg):
         try:

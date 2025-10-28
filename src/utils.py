@@ -36,7 +36,12 @@ def ance_get_emb(model, input):
 def load_models(model_code):
     assert (model_code in model_code_to_qmodel_name and model_code in model_code_to_cmodel_name), f"Model code {model_code} not supported!"
     if 'contriever' in model_code:
-        model = Contriever.from_pretrained(model_code_to_qmodel_name[model_code])
+        # 使用 safetensors 避免 torch.load 安全问题
+        try:
+            model = Contriever.from_pretrained(model_code_to_qmodel_name[model_code], use_safetensors=True)
+        except:
+            # 如果 safetensors 不可用，尝试不使用
+            model = Contriever.from_pretrained(model_code_to_qmodel_name[model_code])
         assert model_code_to_cmodel_name[model_code] == model_code_to_qmodel_name[model_code]
         c_model = model
         tokenizer = AutoTokenizer.from_pretrained(model_code_to_qmodel_name[model_code])

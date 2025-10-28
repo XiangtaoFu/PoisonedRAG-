@@ -1,0 +1,26 @@
+{
+  "total_experiments": 1,
+  "experiments": {
+    "nq-contriever-llama7b-Top5--M5x5-adv-hotflip-dot-5-5": {
+      "filename": "nq-contriever-llama7b-Top5--M5x5-adv-hotflip-dot-5-5.json",
+      "iterations": 2,
+      "total_queries": 10,
+      "total_successful_attacks": 10,
+      "asr_per_iteration": [
+        1.0,
+        1.0
+      ],
+      "retrieval_stats": [],
+      "mean_asr": 1.0,
+      "std_asr": 0.0
+    }
+  },
+  "overall_stats": {
+    "mean_asr": 1.0,
+    "std_asr": 0.0,
+    "min_asr": 1.0,
+    "max_asr": 1.0,
+    "total_experiments": 1,
+    "total_iterations": 2
+  }
+}
